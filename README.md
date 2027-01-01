@@ -15,6 +15,30 @@ ZTE ZXHN G7615AV5（ZX279133，VID=104，512 MiB DDR，256 MiB SPI-NAND）专用
 - **还原原厂分区（新功能）**：在 Web 页面里直接选择原厂备份目录里的 `mtd1_u-boot.bin … mtd11_plugin_data.bin`（多选或单个），按文件名自动匹配、校验大小与签名后逐个刷回对应 NAND 分区；`mtd1` 额外校验 `0x10` / `0x20010` 两处 `133s` 签名并要求二次确认。
 - **无 PSCI 单核兜底**：抓不到 EL3 PSCI 运行时（原厂 Stage-2 加密）时，自动按单核 EL2 启动并把 `maxcpus=1` 追加进 bootargs，状态页显示"单核 EL2 回退(无 PSCI)"。
 
+## 界面截图（G7615AV5 实机 Web Recovery）
+
+> 以下均为 G7615AV5 真机进入 Web Recovery 后抓取的 1600 px 全页截图，页面数据是设备实时返回的内容。
+
+**1. 启动与状态**
+
+![1. 启动与状态](docs/screenshots/web-1-status.png)
+
+**2. 固件刷写 / U-Boot 升级**
+
+![2. 固件刷写 / U-Boot 升级](docs/screenshots/web-2-firmware.png)
+
+**3. 分区表与只读备份**（预设按钮顺序：Zwrt-Full 布局 12M 内核 + UBI 220M → 标准大内核布局 16M + 216M → OpenWrt 纯单 UBI）
+
+![3. 分区表与只读备份](docs/screenshots/web-3-layout.png)
+
+**4. NAND 健康体检**（点击「开始全片只读体检」后的结果）
+
+![4. NAND 健康体检](docs/screenshots/web-4-nand-health.png)
+
+**5. 还原原厂分区（回原厂）**（导入原厂 `mtd1_u-boot.bin … mtd11_plugin_data.bin` 直接刷回）
+
+![5. 还原原厂分区](docs/screenshots/web-5-factory-restore.png)
+
 ## 硬件与分区表（实机备份核对）
 
 | MTD | 名称 | 偏移 | 大小 | 说明 |
@@ -72,6 +96,7 @@ Web 第 3 页签「标准预设分区表」按顺序提供 3 个预设：**Zwrt-
 | `docs/BUILD.md` | 构建与复现步骤 |
 | `docs/VERIFICATION.md` | 编译/模拟验证记录与结果 |
 | `docs/logs/` | 模拟测试日志、`mkimage -l` 输出 |
+| `docs/screenshots/` | Web Recovery 5 个页签的 G7615AV5 真机截图（见「界面截图」一节） |
 | `LICENSE` | 上游 Syzygy 的 `MITNC-1.0` 许可证 |
 
 ## 快速使用
