@@ -1,0 +1,271 @@
+===== build host x86_64 simulator copy of installer =====
+host build OK: ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dyn
+orig sha256: 863890c7207ed5a4606007fa3bfb3d9ce2199b942cac10201f240c62b0f307e0
+
+===== TEST 1: read-only check on stock mtd1 backup =====
+Payload : 'G7615AV5-M6.19-OPEN' (uImage 262144 B, 256 KiB slot, sha256=be6703722a3c6af77bac393a1af0a1e5...)
+=== [1/3] Inspecting mtd1 (3072 KiB) ===
+  [PASS] Stage-1 magic '133s' @0x00010
+  [PASS] Stage-2 '133s' @0x20010, used up to 0x1b5d7f (headroom 41600 B to Slot A)
+  [INFO] Slot A 0x1c0000: virgin 0xFF
+  [INFO] Slot B 0x220000: virgin 0xFF
+  [PASS] cfg pool (Blk 21..23 @0x2a0000): 3 virgin, 0 G76P table(s), 0 foreign
+  [PASS] env @0x280000: CRC32 valid (CRC32=0xea211bfb, 16 vars)
+  [HOOK] ub_orig_bootcmd = 'zxboot'
+  [HOOK] bootcmd         = 'run o; run ub_orig_bootcmd'
+  [HOOK] new env CRC32=0x261c0c25, 14 kept + managed = 25 vars
+=== [2/3] Target image prepared ===
+  changed blocks: Slot B 0x220000/0x240000, Slot A 0x1c0000/0x1e0000, Env 0x280000
+  untouched     : Stage-1/Stage-2 [0x000000..0x1c0000), gaps 0x200000/0x260000, cfg pool 0x2a0000..0x300000
+  current mtd1 sha256=863890c7207ed5a4606007fa3bfb3d9ce2199b942cac10201f240c62b0f307e0
+  target  mtd1 sha256=fb27033c2e5baec1dd159c546c8782f5aa106c2d8930830c203a9cf003b790f8
+=== CHECK PASS: read-only audit OK (0 warning(s)).  Use --flash to write. ===
+rc=0
+  OK   --check wrote 0 bytes
+
+===== TEST 2: flash (sim) + backup =====
+Payload : 'G7615AV5-M6.19-OPEN' (uImage 262144 B, 256 KiB slot, sha256=be6703722a3c6af77bac393a1af0a1e5...)
+=== [1/3] Inspecting mtd1 (3072 KiB) ===
+  [PASS] Stage-1 magic '133s' @0x00010
+  [PASS] Stage-2 '133s' @0x20010, used up to 0x1b5d7f (headroom 41600 B to Slot A)
+  [INFO] Slot A 0x1c0000: virgin 0xFF
+  [INFO] Slot B 0x220000: virgin 0xFF
+  [PASS] cfg pool (Blk 21..23 @0x2a0000): 3 virgin, 0 G76P table(s), 0 foreign
+  [PASS] env @0x280000: CRC32 valid (CRC32=0xea211bfb, 16 vars)
+  [HOOK] ub_orig_bootcmd = 'zxboot'
+  [HOOK] bootcmd         = 'run o; run ub_orig_bootcmd'
+  [HOOK] new env CRC32=0x261c0c25, 14 kept + managed = 25 vars
+=== [2/3] Target image prepared ===
+  changed blocks: Slot B 0x220000/0x240000, Slot A 0x1c0000/0x1e0000, Env 0x280000
+  untouched     : Stage-1/Stage-2 [0x000000..0x1c0000), gaps 0x200000/0x260000, cfg pool 0x2a0000..0x300000
+  current mtd1 sha256=863890c7207ed5a4606007fa3bfb3d9ce2199b942cac10201f240c62b0f307e0
+  target  mtd1 sha256=fb27033c2e5baec1dd159c546c8782f5aa106c2d8930830c203a9cf003b790f8
+=== [3/3] Backup -> flash (Slot B -> Slot A -> Env) -> verify ===
+  backup: /root/g7615av5/sim/mtd1_backup.bin (3072 KiB, sha256=863890c7207ed5a4606007fa3bfb3d9ce2199b942cac10201f240c62b0f307e0) verified
+  If this backup is lost you can still re-flash the factory mtd1 with the Web UI
+  "还原原厂分区" tab (import mtd1_u-boot.bin) or re-run --rollback with this file.
+  [OK] slot-b0        block @0x220000 (128 KiB) written+verified sha256=1047668d21b28e25...
+  [OK] slot-b1        block @0x240000 (128 KiB) written+verified sha256=1ebe395636d108df...
+  [OK] slot-a0        block @0x1c0000 (128 KiB) written+verified sha256=1047668d21b28e25...
+  [OK] slot-a1        block @0x1e0000 (128 KiB) written+verified sha256=1ebe395636d108df...
+  [OK] env            block @0x280000 (128 KiB) written+verified sha256=7a71c50e488b4898...
+=== FLASH_VERIFIED_OK: 3 MiB mtd1 readback byte-for-byte identical (sha256=fb27033c2e5baec1dd159c546c8782f5aa106c2d8930830c203a9cf003b790f8) ===
+DONE! Reboot now to enter Syzygy M6.19-OPEN: recovery http://192.168.1.1 (LAN2/3/4)
+  To roll back to the previous bootloader:
+    /root/g7615av5/sim/inst-x86 --rollback /root/g7615av5/sim/mtd1_backup.bin
+rc=0
+--- python structural verify ---
+  OK   Stage-1/Stage-2 [0..0x1c0000) untouched
+  OK   gap 0x200000..0x220000 untouched
+  OK   gap 0x260000..0x280000 untouched
+  OK   cfg pool 0x2a0000..0x300000 untouched
+  OK   slot tail 0xFF sanity
+  OK   Slot A valid ARM64 uImage 'G7615AV5-M6.19-OPEN' ip=192.168.1.1 dsize=253272
+  OK   Slot A equals reference uImage file
+  OK   Slot A identical to Slot B
+  OK   Slot B valid ARM64 uImage 'G7615AV5-M6.19-OPEN' ip=192.168.1.1 dsize=253272
+  OK   Slot B equals reference uImage file
+  OK   Slot B identical to Slot B
+  OK   env CRC32 stored=0x261c0c25 calc=0x261c0c25
+  OK   env key unique: baudrate
+  OK   env key unique: bootargs
+  OK   env key unique: ethact
+  OK   env key unique: ethaddr
+  OK   env key unique: fdt_high
+  OK   env key unique: fdtcontroladdr
+  OK   env key unique: ipaddr
+  OK   env key unique: mtdids
+  OK   env key unique: mtdparts
+  OK   env key unique: serverip
+  OK   env key unique: stderr
+  OK   env key unique: stdin
+  OK   env key unique: stdout
+  OK   env key unique: versioninfo
+  OK   env key unique: bootdelay
+  OK   env key unique: m6_ra
+  OK   env key unique: m6_rb
+  OK   env key unique: m6_v
+  OK   env key unique: m6_l
+  OK   env key unique: m6_go
+  OK   env key unique: m6_a
+  OK   env key unique: m6_b
+  OK   env key unique: o
+  OK   env key unique: ub_orig_bootcmd
+  OK   env key unique: bootcmd
+  OK   env bootcmd = 'run o; run ub_orig_bootcmd'
+  OK   env o = 'run m6_a; run m6_b'
+  OK   env m6_ra = 'mtd read u-boot 0x89200000 0x1c0000 0x40000'
+  OK   env m6_rb = 'mtd read u-boot 0x89200000 0x220000 0x40000'
+  OK   env m6_v = 'bootm start 89200000'
+  OK   env m6_l = 'bootm loados'
+  OK   env m6_go = 'dcache flush; icache flush; bootm go wps; go 81000000 wps'
+  OK   env m6_a = 'run m6_ra m6_v m6_l m6_go'
+  OK   env m6_b = 'run m6_rb m6_v m6_l m6_go'
+  OK   env bootdelay = '3'
+  OK   env ub_orig_bootcmd = 'zxboot'
+  OK   bootcmd chains original loader
+  env vars (25): baudrate=115200, bootargs=console=ttyAMA0,115200n8  patch=9ff70000 earlyprintk=pl011,0x10d0d000 swiotlb=128 vid=104 pcie_pme=nomsi root=/dev/mtdblock12 ro rootfstype=jffs2 mem=512M; , ethact=eth0, ethaddr=00:29:47:00:00:32, fdt_high=84000000, fdtcontroladdr=9ee53c10, ipaddr=192.168.1.1, mtdids=nand0=spi-nand0, mtdparts=mtdparts=spi-nand0:256m@0x0(whole flash),3m@0x0(u-boot),2m@0x300000(others),2m@0x500000(parameter tags),2m@0x700000(wlan),8m@0x900000(usercfg),6m@0x1100000(preplugin),48m@0x1700000(kernel1),48m@0x4700000(kernel2),16m@0x7700000(framework),16m@0x8700000(framework1),104m@0x9700000(plugin_data),48m@0x1700000(rootfs1),48m@0x4700000(rootfs2),, serverip=192.168.1.100, stderr=serial, stdin=serial, stdout=serial, versioninfo=U-Boot V3.0.5P1N2 20240309165754 0x1700000 0x00 0x83 0x83 0x540000, bootdelay=3, m6_ra=mtd read u-boot 0x89200000 0x1c0000 0x40000, m6_rb=mtd read u-boot 0x89200000 0x220000 0x40000, m6_v=bootm start 89200000, m6_l=bootm loados, m6_go=dcache flush; icache flush; bootm go wps; go 81000000 wps, m6_a=run m6_ra m6_v m6_l m6_go, m6_b=run m6_rb m6_v m6_l m6_go, o=run m6_a; run m6_b, ub_orig_bootcmd=zxboot, bootcmd=run o; run ub_orig_bootcmd
+VERIFY_RESULT: PASS
+verify_rc=0
+
+===== TEST 3: re-check flashed image (idempotent view) =====
+Payload : 'G7615AV5-M6.19-OPEN' (uImage 262144 B, 256 KiB slot, sha256=be6703722a3c6af77bac393a1af0a1e5...)
+=== [1/3] Inspecting mtd1 (3072 KiB) ===
+  [PASS] Stage-1 magic '133s' @0x00010
+  [PASS] Stage-2 '133s' @0x20010, used up to 0x1b5d7f (headroom 41600 B to Slot A)
+  [INFO] Slot A 0x1c0000: existing ARM64 uImage 'G7615AV5-M6.19-OPEN'
+  [INFO] Slot B 0x220000: existing ARM64 uImage 'G7615AV5-M6.19-OPEN'
+  [PASS] cfg pool (Blk 21..23 @0x2a0000): 3 virgin, 0 G76P table(s), 0 foreign
+  [PASS] env @0x280000: CRC32 valid (CRC32=0x261c0c25, 25 vars)
+  [HOOK] ub_orig_bootcmd = 'zxboot'
+  [HOOK] bootcmd         = 'run o; run ub_orig_bootcmd'
+  [HOOK] new env CRC32=0x261c0c25, 14 kept + managed = 25 vars
+=== [2/3] Target image prepared ===
+  changed blocks: Slot B 0x220000/0x240000, Slot A 0x1c0000/0x1e0000, Env 0x280000
+  untouched     : Stage-1/Stage-2 [0x000000..0x1c0000), gaps 0x200000/0x260000, cfg pool 0x2a0000..0x300000
+  current mtd1 sha256=fb27033c2e5baec1dd159c546c8782f5aa106c2d8930830c203a9cf003b790f8
+  target  mtd1 sha256=fb27033c2e5baec1dd159c546c8782f5aa106c2d8930830c203a9cf003b790f8
+=== CHECK PASS: read-only audit OK (0 warning(s)).  Use --flash to write. ===
+rc=0
+
+===== TEST 4: rollback using backup file =====
+  [OK] rollback       block @0x1c0000 (128 KiB) written+verified sha256=b5a41c3758763bbe...
+  [OK] rollback       block @0x1e0000 (128 KiB) written+verified sha256=b5a41c3758763bbe...
+  [OK] rollback       block @0x220000 (128 KiB) written+verified sha256=b5a41c3758763bbe...
+  [OK] rollback       block @0x240000 (128 KiB) written+verified sha256=b5a41c3758763bbe...
+  [OK] rollback       block @0x280000 (128 KiB) written+verified sha256=0026e844c9f7e8df...
+=== ROLLBACK_VERIFIED_OK: full 3 MiB mtd1 restored (sha256=863890c7207ed5a4606007fa3bfb3d9ce2199b942cac10201f240c62b0f307e0) ===
+rc=0
+  OK   rollback: byte-for-byte identical to backup
+VERIFY_RESULT: PASS
+verify_rc=0
+
+===== TEST 5: flash with --ip 192.168.13.1 (sim) =====
+[UIMG] LAN IP 192.168.1.1 -> 192.168.13.1 (patched in uImage, CRCs recomputed)
+=== FLASH_VERIFIED_OK: 3 MiB mtd1 readback byte-for-byte identical (sha256=cc9b6f8b9cfad468052bda52aa072bff7595c21a0c6d8750b1fe4c4383d875a5) ===
+DONE! Reboot now to enter Syzygy M6.19-OPEN: recovery http://192.168.13.1 (LAN2/3/4)
+rc=0
+  OK   Stage-1/Stage-2 [0..0x1c0000) untouched
+  OK   gap 0x200000..0x220000 untouched
+  OK   gap 0x260000..0x280000 untouched
+  OK   cfg pool 0x2a0000..0x300000 untouched
+  OK   slot tail 0xFF sanity
+  OK   Slot A valid ARM64 uImage 'G7615AV5-M6.19-OPEN' ip=192.168.13.1 dsize=253272
+  OK   Slot A identical to Slot B
+  OK   Slot B valid ARM64 uImage 'G7615AV5-M6.19-OPEN' ip=192.168.13.1 dsize=253272
+  OK   Slot B identical to Slot B
+  OK   env CRC32 stored=0x261c0c25 calc=0x261c0c25
+  OK   env key unique: baudrate
+  OK   env key unique: bootargs
+  OK   env key unique: ethact
+  OK   env key unique: ethaddr
+  OK   env key unique: fdt_high
+  OK   env key unique: fdtcontroladdr
+  OK   env key unique: ipaddr
+  OK   env key unique: mtdids
+  OK   env key unique: mtdparts
+  OK   env key unique: serverip
+  OK   env key unique: stderr
+  OK   env key unique: stdin
+  OK   env key unique: stdout
+  OK   env key unique: versioninfo
+  OK   env key unique: bootdelay
+  OK   env key unique: m6_ra
+  OK   env key unique: m6_rb
+  OK   env key unique: m6_v
+  OK   env key unique: m6_l
+  OK   env key unique: m6_go
+  OK   env key unique: m6_a
+  OK   env key unique: m6_b
+  OK   env key unique: o
+  OK   env key unique: ub_orig_bootcmd
+  OK   env key unique: bootcmd
+  OK   env bootcmd = 'run o; run ub_orig_bootcmd'
+  OK   env o = 'run m6_a; run m6_b'
+  OK   env m6_ra = 'mtd read u-boot 0x89200000 0x1c0000 0x40000'
+  OK   env m6_rb = 'mtd read u-boot 0x89200000 0x220000 0x40000'
+  OK   env m6_v = 'bootm start 89200000'
+  OK   env m6_l = 'bootm loados'
+  OK   env m6_go = 'dcache flush; icache flush; bootm go wps; go 81000000 wps'
+  OK   env m6_a = 'run m6_ra m6_v m6_l m6_go'
+  OK   env m6_b = 'run m6_rb m6_v m6_l m6_go'
+  OK   env bootdelay = '3'
+  OK   env ub_orig_bootcmd = 'zxboot'
+  OK   bootcmd chains original loader
+  env vars (25): baudrate=115200, bootargs=console=ttyAMA0,115200n8  patch=9ff70000 earlyprintk=pl011,0x10d0d000 swiotlb=128 vid=104 pcie_pme=nomsi root=/dev/mtdblock12 ro rootfstype=jffs2 mem=512M; , ethact=eth0, ethaddr=00:29:47:00:00:32, fdt_high=84000000, fdtcontroladdr=9ee53c10, ipaddr=192.168.1.1, mtdids=nand0=spi-nand0, mtdparts=mtdparts=spi-nand0:256m@0x0(whole flash),3m@0x0(u-boot),2m@0x300000(others),2m@0x500000(parameter tags),2m@0x700000(wlan),8m@0x900000(usercfg),6m@0x1100000(preplugin),48m@0x1700000(kernel1),48m@0x4700000(kernel2),16m@0x7700000(framework),16m@0x8700000(framework1),104m@0x9700000(plugin_data),48m@0x1700000(rootfs1),48m@0x4700000(rootfs2),, serverip=192.168.1.100, stderr=serial, stdin=serial, stdout=serial, versioninfo=U-Boot V3.0.5P1N2 20240309165754 0x1700000 0x00 0x83 0x83 0x540000, bootdelay=3, m6_ra=mtd read u-boot 0x89200000 0x1c0000 0x40000, m6_rb=mtd read u-boot 0x89200000 0x220000 0x40000, m6_v=bootm start 89200000, m6_l=bootm loados, m6_go=dcache flush; icache flush; bootm go wps; go 81000000 wps, m6_a=run m6_ra m6_v m6_l m6_go, m6_b=run m6_rb m6_v m6_l m6_go, o=run m6_a; run m6_b, ub_orig_bootcmd=zxboot, bootcmd=run o; run ub_orig_bootcmd
+VERIFY_RESULT: PASS
+verify_rc=0
+  patched IP bytes: [192, 168, 13, 1] rec: b'G7615IP\x00\xc0\xa8\r\x01\x00\x00\x00\x00'
+  OK   IP patched & CRCs valid in flashed slot
+
+===== TEST 6: env was flash_staging/new_uboot_env.bin (FIT chain) =====
+  [HOOK] ub_orig_bootcmd = 'mtd read spi-nand0 0x88000000 0x1700000 0x1400000; bootm 0x88000000#config-1; mtd read spi-nand0 0x88000000 0x4700000 0x10e0000; bootm 0x88000000#config-1; zxboot'
+  [HOOK] bootcmd         = 'run o; run ub_orig_bootcmd'
+  [HOOK] new env CRC32=0x922f3931, 15 kept + managed = 26 vars
+=== FLASH_VERIFIED_OK: 3 MiB mtd1 readback byte-for-byte identical (sha256=8b9c044a04670892726a6f094129b22c4318332a607080036ac4e7a9ef92020b) ===
+rc=0
+  OK   env key unique: ub_orig_bootcmd
+  OK   env bootcmd = 'run o; run ub_orig_bootcmd'
+  OK   env ub_orig_bootcmd = 'mtd read spi-nand0 0x88000000 0x1700000 0x1400000; bootm 0x88000000#config-1; mtd read spi-nand0 0x88000000 0x4700000 0x10e0000; bootm 0x88000000#config-1; zxboot'
+  env vars (26): baudrate=115200, bootargs=console=ttyAMA0,115200n8  patch=9ff70000 earlyprintk=pl011,0x10d0d000 swiotlb=128 vid=104 pcie_pme=nomsi root=/dev/mtdblock12 ro rootfstype=jffs2 mem=512M; , ethact=eth0, ethaddr=00:29:47:00:00:32, fdt_high=84000000, fdtcontroladdr=9ee53c10, initrd_high=0x8f800000, ipaddr=192.168.1.1, mtdids=nand0=spi-nand0, mtdparts=mtdparts=spi-nand0:256m@0x0(whole flash),3m@0x0(u-boot),2m@0x300000(others),2m@0x500000(parameter tags),2m@0x700000(wlan),8m@0x900000(usercfg),6m@0x1100000(middle),16m@0x1700000(kernel),217m@0x2700000(ubi), serverip=192.168.1.100, stderr=serial, stdin=serial, stdout=serial, versioninfo=U-Boot V3.0.5P1N2 20240309165754 0x1700000 0x00 0x83 0x83 0x540000, bootdelay=3, m6_ra=mtd read u-boot 0x89200000 0x1c0000 0x40000, m6_rb=mtd read u-boot 0x89200000 0x220000 0x40000, m6_v=bootm start 89200000, m6_l=bootm loados, m6_go=dcache flush; icache flush; bootm go wps; go 81000000 wps, m6_a=run m6_ra m6_v m6_l m6_go, m6_b=run m6_rb m6_v m6_l m6_go, o=run m6_a; run m6_b, ub_orig_bootcmd=mtd read spi-nand0 0x88000000 0x1700000 0x1400000; bootm 0x88000000#config-1; mtd read spi-nand0 0x88000000 0x4700000 0x10e0000; bootm 0x88000000#config-1; zxboot, bootcmd=run o; run ub_orig_bootcmd
+VERIFY_RESULT: PASS
+
+===== TEST 7: blank env block (all 0xFF) =====
+  [PASS] env @0x280000: blank 0xFF (CRC32=0x00000000, 0 vars)
+  [HOOK] ub_orig_bootcmd = '(none)'
+  [HOOK] bootcmd         = 'run o'
+  [HOOK] new env CRC32=0xb02da5f0, 10 kept + managed = 20 vars
+=== FLASH_VERIFIED_OK: 3 MiB mtd1 readback byte-for-byte identical (sha256=11679d7f948619311e3e9b1530326a853951bcd4fdce089990fdb2587d7eb304) ===
+rc=0
+  OK   env CRC32 stored=0xb02da5f0 calc=0xb02da5f0
+  OK   env key unique: baudrate
+  OK   env key unique: ethact
+  OK   env key unique: ethaddr
+  OK   env key unique: ipaddr
+  OK   env key unique: serverip
+  OK   env key unique: stderr
+  OK   env key unique: stdin
+  OK   env key unique: stdout
+  OK   env key unique: mtdids
+  OK   env key unique: mtdparts
+  OK   env key unique: bootdelay
+  OK   env key unique: m6_ra
+  OK   env key unique: m6_rb
+  OK   env key unique: m6_v
+  OK   env key unique: m6_l
+  OK   env key unique: m6_go
+  OK   env key unique: m6_a
+  OK   env key unique: m6_b
+  OK   env key unique: o
+  OK   env key unique: bootcmd
+  OK   env bootcmd = 'run o'
+  OK   env o = 'run m6_a; run m6_b'
+  OK   env m6_ra = 'mtd read u-boot 0x89200000 0x1c0000 0x40000'
+  OK   env m6_rb = 'mtd read u-boot 0x89200000 0x220000 0x40000'
+  OK   env m6_v = 'bootm start 89200000'
+  OK   env m6_l = 'bootm loados'
+  OK   env m6_go = 'dcache flush; icache flush; bootm go wps; go 81000000 wps'
+  OK   env m6_a = 'run m6_ra m6_v m6_l m6_go'
+  OK   env m6_b = 'run m6_rb m6_v m6_l m6_go'
+  OK   env bootdelay = '3'
+  OK   blank-env case: no ub_orig_bootcmd (nothing to fall back to)
+  OK   blank-env case: bootcmd = 'run o'
+  env vars (20): baudrate=115200, ethact=eth0, ethaddr=00:29:47:00:00:32, ipaddr=192.168.1.1, serverip=192.168.1.100, stderr=serial, stdin=serial, stdout=serial, mtdids=nand0=spi-nand0, mtdparts=mtdparts=spi-nand0:256m@0x0(whole flash),3m@0x0(u-boot),2m@0x300000(others),2m@0x500000(parameter tags),2m@0x700000(wlan),8m@0x900000(usercfg),6m@0x1100000(preplugin),48m@0x1700000(kernel1),48m@0x4700000(kernel2),16m@0x7700000(framework),16m@0x8700000(framework1),104m@0x9700000(plugin_data),48m@0x1700000(rootfs1),48m@0x4700000(rootfs2), bootdelay=3, m6_ra=mtd read u-boot 0x89200000 0x1c0000 0x40000, m6_rb=mtd read u-boot 0x89200000 0x220000 0x40000, m6_v=bootm start 89200000, m6_l=bootm loados, m6_go=dcache flush; icache flush; bootm go wps; go 81000000 wps, m6_a=run m6_ra m6_v m6_l m6_go, m6_b=run m6_rb m6_v m6_l m6_go, o=run m6_a; run m6_b, bootcmd=run o
+VERIFY_RESULT: PASS
+
+===== TEST 8: corrupted env CRC is refused =====
+rc=1
+  [FAIL] env @0x280000: env CRC32 mismatch (stored=0xea211bfb calc=0x0e8819ee)
+REFUSED: mtd1 image failed validation (1 error(s))
+  OK   refused image left untouched
+  OK   no backup created on refusal
+
+===== TEST 9: existing ZWRT ub_* env (upgrade over ZWRT U-Boot) =====
+  synthetic ZWRT env written, 15 vars, crc=0x00216224
+  [HOOK] ub_orig_bootcmd = 'mw.l 0x8c000000 0; nand read 0x8e000000 0x1100000 0x40000; bootm 0x8e000000; setenv bootargs; bootm 0x8c000000; run bootcmd_orig'
+  [HOOK] bootcmd         = 'run o; run ub_orig_bootcmd'
+  [HOOK] new env CRC32=0x2ab31ef8, 12 kept + managed = 23 vars
+=== FLASH_VERIFIED_OK: 3 MiB mtd1 readback byte-for-byte identical (sha256=8f7f21c2d7bff8b6864b973bc5e84856b2e5b8772dbc1185ef388fce4042185a) ===
+rc=0
+  env vars (23): baudrate=115200, ethaddr=00:29:47:00:00:32, ipaddr=192.168.1.1, mtdids=nand0=spi-nand0, mtdparts=mtdparts=spi-nand0:256m@0x0(whole flash),3m@0x0(u-boot),2m@0x300000(others),2m@0x500000(parameter tags),2m@0x700000(wlan),8m@0x900000(usercfg),6m@0x1100000(middle),16m@0x1700000(kernel),217m@0x2700000(ubi), ub_go=dcache flush; icache flush; bootm go wps; go 81000000 wps, ub_ma=mtd read u-boot 0x89200000 0x1c0000 0x40000, ub_mb=mtd read u-boot 0x89200000 0x220000 0x40000, ub_a=run ub_ma ub_v ub_l ub_go, ub_b=run ub_mb ub_v ub_l ub_go, ub_boot=run ub_am; run ub_bm; run ub_a; run ub_b, bootcmd_orig=zxboot, bootdelay=3, m6_ra=mtd read u-boot 0x89200000 0x1c0000 0x40000, m6_rb=mtd read u-boot 0x89200000 0x220000 0x40000, m6_v=bootm start 89200000, m6_l=bootm loados, m6_go=dcache flush; icache flush; bootm go wps; go 81000000 wps, m6_a=run m6_ra m6_v m6_l m6_go, m6_b=run m6_rb m6_v m6_l m6_go, o=run m6_a; run m6_b, ub_orig_bootcmd=mw.l 0x8c000000 0; nand read 0x8e000000 0x1100000 0x40000; bootm 0x8e000000; setenv bootargs; bootm 0x8c000000; run bootcmd_orig, bootcmd=run o; run ub_orig_bootcmd
+VERIFY_RESULT: PASS

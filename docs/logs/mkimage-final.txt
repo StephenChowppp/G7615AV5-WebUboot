@@ -1,0 +1,6 @@
+Image Name:   G7615AV5-M6.19-OPEN
+Created:      Sat Jan  2 00:47:36 2027
+Image Type:   AArch64 U-Boot Standalone Program (uncompressed)
+Data Size:    253272 Bytes = 247.34 KiB = 0.24 MiB
+Load Address: 81000000
+Entry Point:  81000000
